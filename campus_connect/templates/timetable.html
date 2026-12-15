@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block body %}<h1>This week</h1><div class="card">
+{% for d, slots in tt.items() %}<div class="day">{{ d }}</div>{% for s in slots %}<div class="slot">{{ s }}</div>{% endfor %}{% endfor %}</div>{% endblock %}

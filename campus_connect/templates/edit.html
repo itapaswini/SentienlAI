@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<div class="card" style="max-width:520px;margin:20px auto"><h1>Edit {{ t.name }}</h1><form method="post">
+{% for s in subjects %}<label>{{ s }}</label><div style="display:flex;gap:10px">
+<input name="m{{ loop.index0 }}" type="number" min="0" max="100" value="{{ recs[s].marks }}" aria-label="{{ s }} marks">
+<input name="a{{ loop.index0 }}" type="number" min="0" max="100" value="{{ recs[s].attendance }}" aria-label="{{ s }} attendance"></div>{% endfor %}
+<p class="hint">Left box: marks. Right box: attendance %.</p><button type="submit">Save changes</button></form></div>{% endblock %}

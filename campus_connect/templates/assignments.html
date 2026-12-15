@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block body %}<h1>Assignments</h1><div class="card"><table><tr><th>Subject</th><th>Task</th><th>Due</th></tr>
+{% for i in items %}<tr><td>{{ i.subject }}</td><td>{{ i.title }}</td><td>{{ i.due }}</td></tr>{% endfor %}</table></div>{% endblock %}

@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block body %}<h1>Fees: {{ owner.name }}</h1><p class="hint">{{ owner.roll }}</p>
+<div class="card"><div class="bar"><i style="width:{{ pct }}%"></i></div><p><b>Paid</b> Rs {{ f.paid }} of Rs {{ f.total }} ({{ pct }}%)</p>
+<p>{% if f.paid >= f.total %}<span class="tag">All clear</span>{% else %}<span class="tag warn">Rs {{ f.total - f.paid }} due by 15 Nov</span>{% endif %}</p></div>{% endblock %}

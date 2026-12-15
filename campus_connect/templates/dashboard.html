@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<h1>Hey {{ user.name.split()[0] }}, here's your semester</h1><p class="hint">{{ user.roll }} &middot; B.Tech CSE &middot; Semester V</p>
+<div class="stats"><div class="card"><div class="hint">Average marks</div><div class="big {{ 'low' if m<50 else 'ok' }}">{{ m }}</div></div>
+<div class="card"><div class="hint">Average attendance</div><div class="big {{ 'low' if a<75 else 'ok' }}">{{ a }}%</div></div></div>
+<div class="card"><h2>Subjects</h2><table><tr><th>Subject</th><th>Marks</th><th>Attendance</th></tr>
+{% for r in subs %}<tr><td>{{ r.subject }}</td><td>{{ r.marks }}/100</td><td>{{ r.attendance }}% {% if r.attendance < 75 %}<span class="tag warn">short</span>{% endif %}</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Notice board</h2>{% for n in notices %}<div class="notice"><b>{{ n.title }}</b><div class="hint">{{ n.posted_by }}, {{ n.day }}</div></div>{% endfor %}</div>
+{% endblock %}

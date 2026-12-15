@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Connect</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<header><a class="logo" href="/">Campus<span>Connect</span></a>
+<nav class="tabs">{% if user %}
+  {% if user.role == 'student' %}<a href="/" class="{{ 'active' if request.path == '/' }}">Dashboard</a><a href="/timetable" class="{{ 'active' if request.path == '/timetable' }}">Timetable</a><a href="/assignments" class="{{ 'active' if request.path == '/assignments' }}">Assignments</a><a href="/fees/{{ user.username }}" class="{{ 'active' if request.path.startswith('/fees') }}">Fees</a>{% endif %}
+  {% if user.role == 'admin' %}<a href="/admin" class="{{ 'active' if request.path == '/admin' }}">Faculty console</a>{% endif %}
+  <a href="/profile" class="{{ 'active' if request.path == '/profile' }}">{{ user.name }}</a><a href="/logout">Log out</a>
+{% else %}<a href="/login">Log in</a>{% endif %}</nav></header>
+<main>{% for cat, m in get_flashed_messages(with_categories=true) %}<div class="msg {{ cat }}">{{ m }}</div>{% endfor %}
+{% block body %}{% endblock %}</main><footer>Campus Connect &middot; demo portal for security training &middot; all data is simulated</footer></body></html>

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<h1>{{ user.name }}</h1><p class="hint">{{ user.roll }} &middot; {{ user.role }}</p>
+<div class="card" style="max-width:460px"><h2>Change password</h2><form method="post">
+<label for="c">Current password</label><input id="c" name="current" type="password" required>
+<label for="n">New password</label><input id="n" name="new" type="password" required><button type="submit">Update password</button></form></div>{% endblock %}

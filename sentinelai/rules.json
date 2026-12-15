@@ -1,0 +1,5 @@
+[
+  {"name": "Rapid fee-page browsing", "enabled": true, "severity": "MEDIUM", "event": "ViewFees", "role": "student", "outcome": "", "count": 4, "window_min": 5},
+  {"name": "Repeated password-change failures", "enabled": true, "severity": "MEDIUM", "event": "ChangePassword", "role": "", "outcome": "Failure", "count": 3, "window_min": 15},
+  {"name": "Any log download", "enabled": false, "severity": "LOW", "event": "DownloadLogs", "role": "", "outcome": "", "count": 1, "window_min": 60}
+]

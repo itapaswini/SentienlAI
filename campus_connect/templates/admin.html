@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<h1>Faculty console</h1>
+<div class="card"><h2>Students</h2><table><tr><th>Student</th><th>Avg marks</th><th>Avg attendance</th><th>Fees</th><th></th></tr>
+{% for s in rows %}<tr><td>{{ s.name }}</td><td>{{ s.m }}</td><td>{{ s.a }}%</td><td>{{ 'paid' if s.f.paid >= s.f.total else 'due' }}</td>
+<td><a class="btn" style="margin:0;padding:4px 12px" href="/admin/edit/{{ s.username }}">Edit</a></td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Post a notice</h2><form method="post" action="/admin/notice"><label for="t">Notice</label><input id="t" name="title" required><button type="submit">Post notice</button></form></div>
+<a class="btn" href="/admin/logs">Download logs</a>{% endblock %}

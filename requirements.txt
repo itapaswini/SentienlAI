@@ -1,0 +1,7 @@
+flask
+gunicorn
+langgraph
+langchain-core
+python-dotenv
+psycopg2-binary>=2.9.10
+adaption>=0.20.0
