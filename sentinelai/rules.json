@@ -1,5 +1,122 @@
 [
-  {"name": "Rapid fee-page browsing", "enabled": true, "severity": "MEDIUM", "event": "ViewFees", "role": "student", "outcome": "", "count": 4, "window_min": 5},
-  {"name": "Repeated password-change failures", "enabled": true, "severity": "MEDIUM", "event": "ChangePassword", "role": "", "outcome": "Failure", "count": 3, "window_min": 15},
-  {"name": "Any log download", "enabled": false, "severity": "LOW", "event": "DownloadLogs", "role": "", "outcome": "", "count": 1, "window_min": 60}
+  {
+    "name": "Repeated login failures",
+    "enabled": true,
+    "severity": "HIGH",
+    "event": "Login",
+    "role": "",
+    "outcome": "Failure",
+    "count": 5,
+    "window_min": 5
+  },
+  {
+    "name": "Multiple failed logins followed by success",
+    "enabled": true,
+    "severity": "HIGH",
+    "event": "Login",
+    "role": "",
+    "outcome": "Failure",
+    "count": 8,
+    "window_min": 10
+  },
+  {
+    "name": "Unauthorized admin access",
+    "enabled": true,
+    "severity": "CRITICAL",
+    "event": "AdminAccess",
+    "role": "student",
+    "outcome": "",
+    "count": 1,
+    "window_min": 5
+  },
+  {
+    "name": "Repeated password reset attempts",
+    "enabled": true,
+    "severity": "HIGH",
+    "event": "ResetPassword",
+    "role": "",
+    "outcome": "Failure",
+    "count": 5,
+    "window_min": 10
+  },
+  {
+    "name": "Unusual bulk data downloads",
+    "enabled": true,
+    "severity": "HIGH",
+    "event": "DownloadData",
+    "role": "",
+    "outcome": "Success",
+    "count": 10,
+    "window_min": 5
+  },
+  {
+    "name": "Unauthorized profile modification",
+    "enabled": true,
+    "severity": "HIGH",
+    "event": "UpdateProfile",
+    "role": "student",
+    "outcome": "Success",
+    "count": 5,
+    "window_min": 10
+  },
+  {
+    "name": "Repeated account lockouts",
+    "enabled": true,
+    "severity": "HIGH",
+    "event": "AccountLocked",
+    "role": "",
+    "outcome": "",
+    "count": 3,
+    "window_min": 15
+  },
+  {
+    "name": "Suspicious fee payment attempts",
+    "enabled": true,
+    "severity": "MEDIUM",
+    "event": "FeePayment",
+    "role": "student",
+    "outcome": "Failure",
+    "count": 4,
+    "window_min": 10
+  },
+  {
+    "name": "Repeated unauthorized resource access",
+    "enabled": true,
+    "severity": "HIGH",
+    "event": "AccessDenied",
+    "role": "",
+    "outcome": "Failure",
+    "count": 5,
+    "window_min": 5
+  },
+  {
+    "name": "Suspicious session creation",
+    "enabled": true,
+    "severity": "MEDIUM",
+    "event": "SessionCreated",
+    "role": "",
+    "outcome": "Success",
+    "count": 6,
+    "window_min": 5
+  },
+  {
+    "name": "Repeated API authentication failures",
+    "enabled": true,
+    "severity": "HIGH",
+    "event": "APIAuth",
+    "role": "",
+    "outcome": "Failure",
+    "count": 10,
+    "window_min": 5
+  },
+  {
+    "name": "Multiple account changes",
+    "enabled": true,
+    "severity": "MEDIUM",
+    "event": "ChangeEmail",
+    "role": "",
+    "outcome": "Success",
+    "count": 3,
+    "window_min": 10
+  }
 ]
