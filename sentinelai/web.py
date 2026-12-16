@@ -15,38 +15,38 @@ app.secret_key = os.environ.get("SECRET_KEY", "sentinelai-local-development-key"
 SAMPLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample_logs.jsonl")
 
 HEAD = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SentinelAI</title><style>:root{--bg:#0a0f1d;--panel:#111a30;--panel2:#18233f;--ink:#e6eaf7;--dim:#8d99bd;--line:#232f52;--hi:#ff5c6c;--med:#ffb020;--ok:#2dd4bf;--acc:#6c8cff}
+<title>SentinelAI</title><style>:root{--bg:#F7EFF2;--panel:#FFFAFC;--panel2:#EFE1E8;--ink:#402D3D;--dim:#765C70;--line:#DECBD5;--hi:#A83E59;--med:#94601E;--ok:#47745F;--acc:#936580}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-header.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;padding:0 28px;min-height:62px;background:#0d1528;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px;padding:0 28px;min-height:62px;background:#F0E1E8;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
-.brand::before{content:"";width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,var(--acc),var(--ok))}
+.brand::before{content:"";width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#B98298,#936580)}
 header nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}header nav a{color:var(--dim);text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:600;font-size:.92rem}
 header nav a:hover{background:var(--panel2);color:var(--ink)}
 .model{color:var(--dim);font-size:.78rem;border:1px solid var(--line);padding:4px 12px;border-radius:99px}
 main{max-width:1040px;margin:0 auto;padding:32px 24px}h1{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;margin:0 0 4px}h3{margin:28px 0 4px}
-.dim{color:var(--dim)}a{color:var(--ok)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.dim{color:var(--dim)}a{color:#80506F}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 8px 24px rgba(92,53,78,.08)}
 .card:has(.tag.HIGH){border-left:4px solid var(--hi)}.card:has(.tag.MEDIUM){border-left:4px solid var(--med)}
-button,.btn{background:var(--ok);color:#04201c;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;margin:4px 8px 4px 0;text-decoration:none;display:inline-block}
+button,.btn{background:#936580;color:#FFFFFF;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;margin:4px 8px 4px 0;text-decoration:none;display:inline-block}
 button:hover,.btn:hover{filter:brightness(1.1)}button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 input[type=file]{color:var(--dim);margin:8px 0}
 .stats{display:flex;gap:12px;flex-wrap:wrap}.stat{flex:1;min-width:130px;text-align:center;color:var(--dim);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}.stat b{font-size:2.4rem;display:block;color:var(--ink);letter-spacing:-.02em;line-height:1.2}
-.tag{padding:2px 11px;border-radius:99px;font-size:.75rem;font-weight:800;letter-spacing:.04em;color:#111}.HIGH{background:var(--hi);color:#2a0509}.MEDIUM{background:var(--med);color:#2b1a00}
-pre{white-space:pre-wrap;background:#080c18;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-x:auto;color:#b9c3e3}
+.tag{padding:2px 11px;border-radius:99px;font-size:.75rem;font-weight:800;letter-spacing:.04em;color:#111}.HIGH{background:var(--hi);color:#FFFFFF}.MEDIUM{background:var(--med);color:#FFFFFF}
+pre{white-space:pre-wrap;background:#F3E8ED;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-x:auto;color:#594353}
 .ana{white-space:pre-wrap;background:var(--panel2);border-radius:10px;padding:12px 14px;margin:10px 0}details summary{cursor:pointer;color:var(--dim)}
 table{width:100%;border-collapse:collapse;font-size:.88rem}th{text-align:left;padding:8px 10px;color:var(--dim);font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;border-bottom:1px solid var(--line)}
-td{padding:8px 10px;border-bottom:1px solid #1a2442}tr:hover td{background:#141e38}tr.sus td{background:rgba(255,92,108,.14);color:#ffc2c8;font-weight:600}.wrap{overflow-x:auto}
+td{padding:8px 10px;border-bottom:1px solid #E7D8E0}tr:hover td{background:#F5E9EF}tr.sus td{background:rgba(168,62,89,.10);color:#8D304B;font-weight:600}.wrap{overflow-x:auto}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ok);margin-right:8px;box-shadow:0 0 8px var(--ok)}
-.NEW{background:#fff;color:#111;margin-left:8px}.card.new{border-color:var(--hi)}
+.NEW{background:#E8D3DF;color:#594353;margin-left:8px}.card.new{border-color:var(--hi)}
 @media (prefers-reduced-motion:no-preference){.dot{animation:p 1.4s infinite}.card.new{animation:fl 1.6s 2}}
-@keyframes p{50%{opacity:.3}}@keyframes fl{50%{background:#3a1d28}}
+@keyframes p{50%{opacity:.3}}@keyframes fl{50%{background:#F4DCE4}}
 @media (max-width:640px){main{padding:20px 14px}header.top{padding:8px 14px}}
-.CRITICAL{background:#ff2d55;color:#fff}.LOW{background:#5b6b99;color:#fff}
-.card:has(.tag.CRITICAL){border-left:4px solid #ff2d55;box-shadow:0 0 0 1px rgba(255,45,85,.35),0 8px 24px rgba(0,0,0,.25)}.card:has(.tag.LOW){border-left:4px solid #5b6b99}
-.chain{list-style:none;margin:10px 0;padding:0}.chain li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid #1a2442;font-size:.9rem}
+.CRITICAL{background:#9C2549;color:#fff}.LOW{background:#765C83;color:#fff}
+.card:has(.tag.CRITICAL){border-left:4px solid #9C2549;box-shadow:0 0 0 1px rgba(156,37,73,.25),0 8px 24px rgba(92,53,78,.08)}.card:has(.tag.LOW){border-left:4px solid #765C83}
+.chain{list-style:none;margin:10px 0;padding:0}.chain li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid #E7D8E0;font-size:.9rem}
 .chain time{color:var(--dim);font:12px ui-monospace,monospace;min-width:62px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.row label{font-size:.78rem;color:var(--dim);display:block;margin-bottom:3px}
-input[type=text],input[type=number],select{background:#0a0f1d;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+input[type=text],input[type=number],select{background:#F7EFF2;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
 .off td{opacity:.45}td form{display:inline}td button{margin:0 4px 0 0;padding:5px 12px;font-size:.8rem}
 </style></head><body><header class="top"><div class="brand">SentinelAI</div><nav><a href="/live">Live monitor</a><a href="/">Analyze</a><a href="/rules">Rules</a><a href="/applications">Applications</a><a href="/logs">Raw logs</a></nav><span class="model">AI model: {{ model }}</span></header><main>"""
 
@@ -71,7 +71,7 @@ function renderIncidents(box,list,seen,first){
   c.appendChild(d);box.appendChild(c)})}
 """
 
-STATS = """<div class="card stats"><div class="stat"><b id="c_crit" style="color:#ff2d55">0</b>critical</div><div class="stat"><b id="c_hi" style="color:var(--hi)">0</b>high</div>
+STATS = """<div class="card stats"><div class="stat"><b id="c_crit" style="color:#9C2549">0</b>critical</div><div class="stat"><b id="c_hi" style="color:var(--hi)">0</b>high</div>
 <div class="stat"><b id="c_med" style="color:var(--med)">0</b>medium</div><div class="stat"><b id="c_low" style="color:var(--dim)">0</b>low</div></div>"""
 SET_COUNTS = "const k=c=>document.getElementById(c);function setCounts(n){k('c_crit').textContent=n.CRITICAL;k('c_hi').textContent=n.HIGH;k('c_med').textContent=n.MEDIUM;k('c_low').textContent=n.LOW}"
 
