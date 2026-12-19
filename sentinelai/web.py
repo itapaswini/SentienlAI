@@ -1,5 +1,6 @@
 """SentinelAI web UI.  Run: python web.py   ->  http://127.0.0.1:5002"""
 import json, os, queue, threading, time
+from datetime import datetime, timezone, timedelta
 try:
     from dotenv import load_dotenv; load_dotenv()
 except ImportError:
@@ -52,7 +53,7 @@ input[type=text],input[type=number],select{background:#F7EFF2;color:var(--ink);b
 
 RENDER_JS = r"""
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
-function short(t){return (t||'').slice(11,19)}
+function short(t){return t?new Date(t).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false}):''}
 function renderIncidents(box,list,seen,first){
  box.replaceChildren();
  if(!list.length){box.appendChild(el('div','card','All quiet. No suspicious activity detected.'));return}
@@ -117,7 +118,7 @@ async function tick(){
   const t=k('recent');t.replaceChildren();
   const h=el('tr');['Time','Event','User','Role','IP','Outcome'].forEach(x=>h.appendChild(el('th','',x)));t.appendChild(h);
   r.recent.forEach(e=>{const tr=el('tr',(e.event==='UpdateRecord'&&e.role==='student')?'sus':'');
-   [e.time,e.event,e.user,e.role,e.ip,e.outcome].forEach(x=>tr.appendChild(el('td','',x)));t.appendChild(tr)});
+  e.time?new Date(e.time).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',hour12:false}):''
  }catch(err){k('status').textContent='waiting for server...'}finally{busy=false}
 }
 tick();setInterval(tick,4000);
@@ -328,7 +329,6 @@ def api_live():
         except (json.JSONDecodeError, KeyError):
             pass
     counts = {s: sum(i["severity"] == s for i in incidents) for s in ("CRITICAL", "HIGH", "MEDIUM", "LOW")}
-    return jsonify(total=total, counts=counts, incidents=incidents, recent=recent, source=source, checked=time.strftime("%H:%M:%S"))
-
+       return jsonify(total=total, counts=counts, incidents=incidents, recent=recent, source=source, checked=datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%H:%M:%S"))
 if __name__ == "__main__":
     app.run(debug=True, port=int(os.environ.get("SENTINEL_PORT", 5002)))
