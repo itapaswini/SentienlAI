@@ -118,7 +118,7 @@ async function tick(){
   const t=k('recent');t.replaceChildren();
   const h=el('tr');['Time','Event','User','Role','IP','Outcome'].forEach(x=>h.appendChild(el('th','',x)));t.appendChild(h);
   r.recent.forEach(e=>{const tr=el('tr',(e.event==='UpdateRecord'&&e.role==='student')?'sus':'');
-  e.time?new Date(e.time).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',hour12:false}):''
+  [e.time?new Date(e.time).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',hour12:false}):'',e.event,e.user,e.role,e.ip,e.outcome].forEach(x=>tr.appendChild(el('td','',x)));t.appendChild(tr)});
  }catch(err){k('status').textContent='waiting for server...'}finally{busy=false}
 }
 tick();setInterval(tick,4000);
@@ -329,6 +329,6 @@ def api_live():
         except (json.JSONDecodeError, KeyError):
             pass
     counts = {s: sum(i["severity"] == s for i in incidents) for s in ("CRITICAL", "HIGH", "MEDIUM", "LOW")}
-       return jsonify(total=total, counts=counts, incidents=incidents, recent=recent, source=source, checked=datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%H:%M:%S"))
+    return jsonify(total=total, counts=counts, incidents=incidents, recent=recent, source=source, checked=datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%H:%M:%S"))
 if __name__ == "__main__":
     app.run(debug=True, port=int(os.environ.get("SENTINEL_PORT", 5002)))
