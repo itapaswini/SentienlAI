@@ -5,13 +5,17 @@ try:
     from dotenv import load_dotenv; load_dotenv()
 except ImportError:
     pass
+from urllib.parse import urlsplit
 from flask import Flask, request, render_template_string, jsonify, redirect
+from werkzeug.middleware.proxy_fix import ProxyFix
 from agent import analyze, detect, explain_incident, incident_fallback, get_llm, load_rules, save_rules, USE_LLM, MODEL
 from db import fetch_logs
 from integrations import list_apps, create_app, ingest_events
 
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 128 * 1024
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1)   # keeps webhook URLs https behind Render's proxy
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024   # log uploads
+MAX_WEBHOOK_BYTES = 128 * 1024
 app.secret_key = os.environ.get("SECRET_KEY", "sentinelai-local-development-key")
 SAMPLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample_logs.jsonl")
 
@@ -182,6 +186,47 @@ EVENT_NAMES = ["ConsoleLogin", "ConsoleLogout", "ViewOwnRecord", "ViewFees", "Vi
                "UpdateRecord", "ViewAllRecords", "PostNotice", "DownloadLogs", "AccessDenied", "AccountLocked"]
 
 
+def parse_events(raw):
+    """Valid events only, oldest first (campus and webhook logs arrive as two separate blocks)."""
+    events = []
+    for line in raw.splitlines():
+        try: e = json.loads(line)
+        except (ValueError, RecursionError): continue
+        if not isinstance(e, dict): continue
+        if not isinstance(e.get("userIdentity"), dict): e["userIdentity"] = {}
+        if not isinstance(e.get("requestParameters"), dict): e["requestParameters"] = {}
+        e["userIdentity"].setdefault("user", "anonymous")
+        e["userIdentity"].setdefault("role", "none")
+        for k in ("eventTime", "eventName"): e[k] = str(e.get(k) or "")
+        p = e["requestParameters"]
+        for k in ("old", "new"):   # must be {subject: [marks, attendance]}
+            if k in p:
+                v = p[k] if isinstance(p[k], dict) else {}
+                p[k] = {s: x for s, x in v.items() if isinstance(x, list) and len(x) >= 2}
+        if "path" in p: p["path"] = str(p["path"])
+        events.append(e)
+    events.sort(key=lambda e: e["eventTime"])
+    return events
+
+
+def clean_log(events):
+    return "\n".join(json.dumps(e) for e in events)
+
+
+@app.before_request
+def block_cross_site_posts():
+    # Stops other websites from submitting forms here. Webhooks are protected by their token instead.
+    origin = request.headers.get("Origin")
+    if request.method == "POST" and request.endpoint != "application_webhook" and origin:
+        if urlsplit(origin).netloc != request.host:
+            return "Cross-site request blocked.", 403
+
+
+@app.errorhandler(413)
+def too_large(_):
+    return "That file or request is too large (limit: 5 MB for uploads, 128 KB for webhooks).", 413
+
+
 @app.route("/applications", methods=["GET", "POST"])
 def applications_page():
     error = None
@@ -206,7 +251,9 @@ def applications_page():
 def api_integrations():
     if request.method == "GET":
         return jsonify(applications=list_apps())
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not all(isinstance(data.get(k), str) for k in ("name", "url")):
+        return jsonify(error='Send a JSON object with text fields "name" and "url".'), 400
     try:
         created, token = create_app(data.get("name"), data.get("url"))
         return jsonify(application=created, webhook_token=token), 201
@@ -216,6 +263,8 @@ def api_integrations():
 
 @app.route("/api/webhooks/<app_id>", methods=["POST"])
 def application_webhook(app_id):
+    if (request.content_length or 0) > MAX_WEBHOOK_BYTES:
+        return jsonify(error="Payload too large."), 413
     data = request.get_json(silent=True)
     if isinstance(data, list):
         events = data
@@ -243,13 +292,20 @@ def index():
             raw, source = (f.read().decode("utf-8", "ignore"), "uploaded file") if f and f.filename else (None, None)
             error = None if raw else "Pick a file first."
         elif src == "sample":
-            raw, source = open(SAMPLE).read(), "sample_logs.jsonl"
+            with open(SAMPLE, encoding="utf-8") as sample:
+                raw, source = sample.read(), "sample_logs.jsonl"
         else:
             raw, source = fetch_logs()
             if raw is None: error, source = source, None
             elif not raw.strip(): error = "The log is empty. Use the portal first."
         if raw and raw.strip():
-            r = analyze(raw)
+            events = parse_events(raw)
+            if not events:
+                error = "No valid log events found. Each line must be one JSON object."
+            else:
+                r = analyze(clean_log(events))
+        elif raw is not None and not error:
+            error = "The log is empty."
     return render_template_string(INDEX, r=r, error=error, src_name=source, model=MODEL)
 
 @app.route("/logs")
@@ -257,10 +313,7 @@ def logs():
     raw, source = fetch_logs()
     if raw is None:
         return render_template_string(LOGS, error=source, src_name="", events=[], model=MODEL)
-    events = []
-    for line in raw.splitlines():
-        try: events.append(json.loads(line))
-        except json.JSONDecodeError: pass
+    events = parse_events(raw)
     return render_template_string(LOGS, error=None, src_name=source, events=events[::-1][:150], model=MODEL)
 
 @app.route("/rules")
@@ -301,14 +354,19 @@ def _worker():
     llm = get_llm()
     while True:
         inc = JOBS.get()
-        CACHE[inc["key"]] = explain_incident(inc, llm)
+        try:
+            CACHE[inc["key"]] = explain_incident(inc, llm)
+        except Exception:   # one bad incident must not kill the only worker thread
+            app.logger.exception("Could not explain incident")
+            CACHE[inc["key"]] = (incident_fallback(inc), "rule-based fallback")
 
 @app.route("/api/live")
 def api_live():
     raw, source = fetch_logs()
     if raw is None:
         return jsonify(error=source)
-    incidents, total = detect(raw)
+    events = parse_events(raw)
+    incidents, total = detect(clean_log(events))
     for inc in incidents:
         k = inc["key"]
         if k in CACHE:
@@ -319,16 +377,11 @@ def api_live():
                 with _lock:
                     if not _started:
                         threading.Thread(target=_worker, daemon=True).start(); _started.append(1)
-                QUEUED.add(k); JOBS.put(inc)
-    recent = []
-    for line in raw.splitlines()[-12:][::-1]:
-        try:
-            e = json.loads(line)
-            recent.append({"time": e.get("eventTime"), "event": e.get("eventName"), "user": e["userIdentity"]["user"], "role": e["userIdentity"]["role"],
-                           "ip": e.get("sourceIPAddress"), "outcome": e.get("outcome")})
-        except (json.JSONDecodeError, KeyError):
-            pass
+                    if k not in QUEUED:   # re-check inside the lock: two tabs can poll at once
+                        QUEUED.add(k); JOBS.put(dict(inc))
+    recent = [{"time": e["eventTime"], "event": e["eventName"], "user": e["userIdentity"]["user"], "role": e["userIdentity"]["role"],
+               "ip": e.get("sourceIPAddress"), "outcome": e.get("outcome")} for e in events[-12:][::-1]]
     counts = {s: sum(i["severity"] == s for i in incidents) for s in ("CRITICAL", "HIGH", "MEDIUM", "LOW")}
     return jsonify(total=total, counts=counts, incidents=incidents, recent=recent, source=source, checked=datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%H:%M:%S"))
 if __name__ == "__main__":
-    app.run(debug=True, port=int(os.environ.get("SENTINEL_PORT", 5002)))
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", port=int(os.environ.get("SENTINEL_PORT", 5002)))
