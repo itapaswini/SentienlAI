@@ -115,14 +115,14 @@ def rules_node(s):
         if n == "AccessDenied":
             denied[u].append(e)
         elif n == "UpdateRecord" and role(e) == "student":
-            probe = " right after being denied on an admin page" if denied[u] else ""
+            probe = " right after being denied on an admin page" if denied.get(u) else ""
             chg = []
             for sub_, nv in (p.get("new") or {}).items():
                 ov = (p.get("old") or {}).get(sub_)
                 if ov and ov[0] != nv[0]: chg.append(f"{sub_} marks {ov[0]} -> {nv[0]}")
                 if ov and ov[1] != nv[1]: chg.append(f"{sub_} attendance {ov[1]}% -> {nv[1]}%")
             who_ = "their own" if p.get("target") == u else f"{p.get('target')}'s"
-            add(R_TAMPER, "HIGH", u, f"Student '{u}' edited {who_} academic record{probe}." + (" Changes: " + "; ".join(chg) + "." if chg else ""), denied[u][-1:] + [e], t)
+            add(R_TAMPER, "HIGH", u, f"Student '{u}' edited {who_} academic record{probe}." + (" Changes: " + "; ".join(chg) + "." if chg else ""), denied.get(u, [])[-1:] + [e], t)
         elif n == "ViewFees" and role(e) == "student" and p.get("target") != u:
             add(R_SNOOP, "MEDIUM", u, f"Student '{u}' viewed the fee page of '{p.get('target')}'.", [e], t)
         elif n == "ConsoleLogin":
