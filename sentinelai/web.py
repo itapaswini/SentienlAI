@@ -10,6 +10,7 @@ from flask import Flask, request, render_template_string, jsonify, redirect
 from werkzeug.middleware.proxy_fix import ProxyFix
 from agent import analyze, detect, explain_incident, incident_fallback, get_llm, load_rules, save_rules, USE_LLM, MODEL
 from db import fetch_logs
+from normalize import normalize
 from integrations import list_apps, create_app, ingest_events
 
 app = Flask(__name__)
@@ -86,11 +87,11 @@ INDEX = HEAD + """
   <b>Analyze the portal's audit logs</b><br>
   <button name="src" value="live">Analyze live portal logs</button>
   <button name="src" value="sample">Analyze sample logs</button><br><br>
-  <label for="f" class="dim">Or upload a .jsonl log file</label><br><input id="f" type="file" name="logfile">
+  <label for="f" class="dim">Or upload a log file (JSON, CSV, web access log or SSH auth log)</label><br><input id="f" type="file" name="logfile">
   <button name="src" value="upload">Analyze upload</button>
 </form>
 {% if error %}<div class="card">{{ error }}</div>{% endif %}
-{% if r %}<p class="dim">Source: {{ src_name }} &middot; {{ r.total_events }} events</p>""" + STATS + """<div id="alerts"></div>
+{% if r %}<p class="dim">Source: {{ src_name }} &middot; {{ r.total_events }} events{% if skipped %} &middot; <b>{{ skipped }} entries could not be read</b>{% endif %}</p>""" + STATS + """<div id="alerts"></div>
 <script>const REPORT={{ r|tojson }};""" + RENDER_JS + SET_COUNTS + """
 setCounts(REPORT.counts);renderIncidents(k('alerts'),REPORT.incidents,new Set(),true);</script>{% endif %}
 </main></body></html>"""
@@ -285,6 +286,7 @@ def application_webhook(app_id):
 @app.route("/", methods=["GET", "POST"])
 def index():
     r = error = source = None
+    skipped = 0
     if request.method == "POST":
         src, raw = request.form.get("src"), None
         if src == "upload":
@@ -299,14 +301,16 @@ def index():
             if raw is None: error, source = source, None
             elif not raw.strip(): error = "The log is empty. Use the portal first."
         if raw and raw.strip():
-            events = parse_events(raw)
+            events, skipped = normalize(raw)
+            events = parse_events(clean_log(events))
             if not events:
-                error = "No valid log events found. Each line must be one JSON object."
+                error = ("Could not recognise this log format. Supported: JSON, CSV with a header row, "
+                         "Apache/Nginx access logs and Linux SSH auth logs.")
             else:
                 r = analyze(clean_log(events))
         elif raw is not None and not error:
             error = "The log is empty."
-    return render_template_string(INDEX, r=r, error=error, src_name=source, model=MODEL)
+    return render_template_string(INDEX, r=r, error=error, src_name=source, skipped=skipped, model=MODEL)
 
 @app.route("/logs")
 def logs():
